@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard SPK Konseling - SMK Kesehatan Muhammadiyah Kota Bogor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind config: custom primary blue
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f0f7ff',
+              100: '#dbeeff',
+              200: '#b7ddff',
+              300: '#7fc4ff',
+              400: '#3aa3ff',
+              500: '#1588e6',
+              600: '#0f6fbf',
+              700: '#0b558f',
+              800: '#073a5f',
+              900: '#022034'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* small helper to limit file to single-file deploy */
+    .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(6px); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-primary-50 to-white text-slate-800">
+  <div class="min-h-screen flex">
+    <!-- SIDEBAR -->
+    <aside class="w-72 bg-white/60 glass p-4 border-r border-white/60">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold">MK</div>
+        <div>
+          <h1 class="text-lg font-semibold">SPK Konseling</h1>
+          <p class="text-sm text-slate-600">SMK Kesehatan Muhammadiyah</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1">
+        <button class="w-full text-left py-2 px-3 rounded-lg hover:bg-primary-100/60 flex items-center gap-3" onclick="showSection('dashboard')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" viewBox="0 0 20 20" fill="currentColor"><path d="M3 13h4v4H3v-4zM3 3h4v8H3V3zM9 7h8v10H9V7zM9 3h8v2H9V3z" /></svg>
+          Dashboard
+        </button>
+        <button class="w-full text-left py-2 px-3 rounded-lg hover:bg-primary-100/60 flex items-center gap-3" onclick="showSection('students')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>
+          Daftar Siswa
+        </button>
+        <button class="w-full text-left py-2 px-3 rounded-lg hover:bg-primary-100/60 flex items-center gap-3" onclick="showSection('cases')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6a2 2 0 012-2h2a2 2 0 012 2v6"/></svg>
+          Kasus Konseling
+        </button>
+        <button class="w-full text-left py-2 px-3 rounded-lg hover:bg-primary-100/60 flex items-center gap-3" onclick="showSection('rules')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-7 7-7-7"/></svg>
+          Aturan Pakar
+        </button>
+        <button class="w-full text-left py-2 px-3 rounded-lg hover:bg-primary-100/60 flex items-center gap-3" onclick="showSection('settings')">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3"/></svg>
+          Pengaturan
+        </button>
+      </nav>
+
+      <div class="mt-6 text-xs text-slate-600">
+        Versi: <span class="font-medium">1.0</span>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-6">
+      <!-- HEADER -->
+      <header class="flex items-center justify-between mb-6">
+        <div>
+          <h2 id="sectionTitle" class="text-2xl font-bold text-primary-700">Dashboard</h2>
+          <p class="text-sm text-slate-600">Ringkasan singkat konseling siswa</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-sm text-slate-600">Kamu sebagai:</div>
+            <div class="font-medium">Guru BK</div>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white">GK</div>
+        </div>
+      </header>
+
+      <!-- CONTENT SECTIONS -->
+      <section id="dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 bg-white/80 glass rounded-lg border">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm text-slate-600">Total Siswa</div>
+                <div id="totalStudents" class="text-2xl font-semibold">0</div>
+              </div>
+              <div class="text-primary-600 text-3xl font-bold">📚</div>
+            </div>
+          </div>
+          <div class="p-4 bg-white/80 glass rounded-lg border">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm text-slate-600">Kasus Aktif</div>
+                <div id="activeCases" class="text-2xl font-semibold">0</div>
+              </div>
+              <div class="text-primary-600 text-3xl font-bold">⚠️</div>
+            </div>
+          </div>
+          <div class="p-4 bg-white/80 glass rounded-lg border">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm text-slate-600">Rekomendasi Terakhir</div>
+                <div id="lastRec" class="text-lg font-medium text-slate-700">-</div>
+              </div>
+              <div class="text-primary-600 text-3xl font-bold">📝</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 bg-white/80 glass rounded-lg border">
+            <h3 class="font-semibold mb-3">Grafik Ringkasan (dummy)</h3>
+            <div class="h-48 flex items-center justify-center text-slate-500">[Placeholder chart]</div>
+          </div>
+
+          <div class="p-4 bg-white/80 glass rounded-lg border">
+            <h3 class="font-semibold mb-3">Aktivitas Terbaru</h3>
+            <ul id="activityList" class="space-y-2 text-sm text-slate-700">
+              <li>-</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="students" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">Daftar Siswa</h3>
+          <div class="flex items-center gap-2">
+            <input id="searchStudent" class="border rounded px-3 py-2" placeholder="Cari nama / NIS" oninput="renderStudents()" />
+            <button class="px-3 py-2 bg-primary-600 text-white rounded" onclick="openAddStudent()">+ Tambah Siswa</button>
+          </div>
+        </div>
+
+        <div class="bg-white/80 glass rounded-lg border p-4">
+          <table class="w-full text-sm">
+            <thead class="text-left text-slate-600">
+              <tr><th class="p-2">NIS</th><th>Nama</th><th>Kelas</th><th>Terakhir Konseling</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="studentsTbody" class="divide-y">
+              <!-- rows via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="cases" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">Kasus Konseling</h3>
+          <button class="px-3 py-2 bg-primary-600 text-white rounded" onclick="openAddCase()">+ Tambah Kasus</button>
+        </div>
+
+        <div id="casesList" class="space-y-3">
+          <!-- cases via JS -->
+        </div>
+      </section>
+
+      <section id="rules" class="hidden">
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="text-lg font-semibold">Aturan Pakar (Rule Base)</h3>
+          <button class="px-3 py-2 bg-primary-600 text-white rounded" onclick="openRuleEditor()">+ Tambah Aturan</button>
+        </div>
+
+        <div class="bg-white/80 glass rounded-lg border p-4">
+          <div id="rulesList" class="text-sm space-y-3 text-slate-700"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="hidden">
+        <h3 class="text-lg font-semibold mb-3">Pengaturan</h3>
+        <div class="bg-white/80 glass rounded-lg border p-4">
+          <p class="text-sm text-slate-600">Simpan data di lokal browser (localStorage). File ini adalah single-file untuk mudah deploy ke GitHub Pages — cukup letakkan file <code>index.html</code> di repository, aktifkan GitHub Pages (branch main / root).</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL untuk tambah siswa / case / aturan -->
+  <div id="modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-lg p-5 w-full max-w-xl">
+      <h4 id="modalTitle" class="font-semibold mb-3">Modal</h4>
+      <div id="modalBody"></div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="px-3 py-2 rounded border" onclick="closeModal()">Batal</button>
+        <button id="modalSave" class="px-3 py-2 rounded bg-primary-600 text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Dummy data + persistence ----------
+    const STORAGE_KEY = 'spk_konseling_data_v1';
+    let state = {
+      students: [
+        { nis: '2019001', name: 'Aisyah Putri', klass: 'X TKJ', last: '2025-08-10' },
+        { nis: '2019002', name: 'Budi Santoso', klass: 'XI Keperawatan', last: '2025-09-01' }
+      ],
+      cases: [
+        { id: 1, nis: '2019002', title: 'Sulit Konsentrasi', note: 'Sering mengantuk saat pelajaran', status: 'Aktif', rec: '' }
+      ],
+      rules: [
+        { id: 1, name: 'Aturan 1 - Kurang tidur', if: ['sering_mengantuk','nilai_turun'], then: 'Saran: Evaluasi pola tidur dan konseling manajemen waktu.' },
+        { id: 2, name: 'Aturan 2 - Stres akademik', if: ['nilai_turun','menarik_diri'], then: 'Saran: Sesi konseling intensif, libatkan orangtua.' }
+      ],
+      activities: ['Sistem siap (data dummy).']
+    };
+
+    function loadState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) state = JSON.parse(raw);
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ---------- UI helpers ----------
+    function showSection(id){
+      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.getElementById('sectionTitle').innerText = id.charAt(0).toUpperCase() + id.slice(1);
+      renderAll();
+    }
+
+    function renderAll(){
+      renderDashboard(); renderStudents(); renderCases(); renderRules();
+    }
+
+    // Dashboard
+    function renderDashboard(){
+      document.getElementById('totalStudents').innerText = state.students.length;
+      document.getElementById('activeCases').innerText = state.cases.filter(c => c.status === 'Aktif').length;
+      document.getElementById('lastRec').innerText = state.activities[state.activities.length-1] || '-';
+      const act = document.getElementById('activityList'); act.innerHTML = '';
+      state.activities.slice().reverse().slice(0,5).forEach(a => { const li = document.createElement('li'); li.innerText = a; act.appendChild(li); });
+    }
+
+    // Students
+    function renderStudents(){
+      const q = document.getElementById('searchStudent').value.toLowerCase();
+      const tbody = document.getElementById('studentsTbody'); tbody.innerHTML='';
+      state.students.filter(s => s.name.toLowerCase().includes(q) || s.nis.includes(q)).forEach(s => {
+        const tr = document.createElement('tr'); tr.className='hover:bg-slate-50';
+        tr.innerHTML = `<td class="p-2">${s.nis}</td><td>${s.name}</td><td>${s.klass}</td><td>${s.last || '-'}</td><td><button class='px-2 py-1 text-sm rounded border' onclick="openStudent('${s.nis}')">Lihat</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openStudent(nis){
+      const s = state.students.find(x => x.nis === nis); if(!s) return alert('Siswa tidak ditemukan');
+      const body = `
+        <div class='space-y-2'>
+          <div><strong>NIS:</strong> ${s.nis}</div>
+          <div><strong>Nama:</strong> ${s.name}</div>
+          <div><strong>Kelas:</strong> ${s.klass}</div>
+          <div><strong>Terakhir Konseling:</strong> ${s.last || '-'}</div>
+          <hr />
+          <label class='block text-sm'>Catatan singkat</label>
+          <textarea id='noteArea' class='w-full border rounded p-2' rows='4'></textarea>
+          <div class='text-xs text-slate-500'>Jika ingin melakukan diagnosa otomatis, isi gejala (misal: sering_mengantuk, nilai_turun, menarik_diri)</div>
+        </div>`;
+      openModal('View / Konseling Siswa', body, () => {
+        const note = document.getElementById('noteArea').value.trim();
+        // add as a new case
+        const newId = state.cases.length ? Math.max(...state.cases.map(c=>c.id))+1 : 1;
+        state.cases.push({ id: newId, nis: s.nis, title: note ? note.substring(0,30) : 'Konseling manual', note, status: 'Aktif', rec: diagnoseFromNote(note) });
+        state.activities.push(`Menambahkan kasus untuk ${s.name}`);
+        saveState(); renderAll(); closeModal();
+      });
+    }
+
+    function openAddStudent(){
+      const body = `
+        <div class='space-y-2'>
+          <label class='block text-sm'>NIS</label>
+          <input id='inNis' class='w-full border rounded px-2 py-1' />
+          <label class='block text-sm'>Nama</label>
+          <input id='inName' class='w-full border rounded px-2 py-1' />
+          <label class='block text-sm'>Kelas</label>
+          <input id='inKlass' class='w-full border rounded px-2 py-1' />
+        </div>`;
+      openModal('Tambah Siswa', body, () => {
+        const nis = document.getElementById('inNis').value.trim();
+        const name = document.getElementById('inName').value.trim();
+        const klass = document.getElementById('inKlass').value.trim();
+        if(!nis||!name) return alert('NIS dan Nama harus diisi');
+        state.students.push({ nis, name, klass, last: null });
+        state.activities.push(`Menambah siswa ${name}`);
+        saveState(); renderAll(); closeModal();
+      });
+    }
+
+    // Cases
+    function renderCases(){
+      const container = document.getElementById('casesList'); container.innerHTML='';
+      state.cases.forEach(c => {
+        const s = state.students.find(x => x.nis === c.nis) || { name: c.nis };
+        const card = document.createElement('div'); card.className='p-4 bg-white/80 glass rounded-lg border';
+        card.innerHTML = `<div class='flex justify-between'><div><div class='font-semibold'>${c.title}</div><div class='text-xs text-slate-600'>${s.name} · ${c.status}</div></div><div class='text-sm'>${c.rec || '-'} </div></div><div class='mt-2 text-sm text-slate-700'>${c.note || ''}</div>`;
+        container.appendChild(card);
+      });
+    }
+
+    function openAddCase(){
+      const body = `
+        <div class='space-y-2'>
+          <label class='block text-sm'>Pilih Siswa (NIS)</label>
+          <input id='caseNis' class='w-full border rounded px-2 py-1' placeholder='2019001' />
+          <label class='block text-sm'>Judul / Ringkasan</label>
+          <input id='caseTitle' class='w-full border rounded px-2 py-1' />
+          <label class='block text-sm'>Catatan / Gejala</label>
+          <textarea id='caseNote' class='w-full border rounded p-2' rows='4'></textarea>
+        </div>`;
+      openModal('Tambah Kasus', body, () => {
+        const nis = document.getElementById('caseNis').value.trim();
+        const title = document.getElementById('caseTitle').value.trim();
+        const note = document.getElementById('caseNote').value.trim();
+        if(!nis||!title) return alert('NIS dan Judul harus diisi');
+        const newId = state.cases.length ? Math.max(...state.cases.map(c=>c.id))+1 : 1;
+        const rec = diagnoseFromNote(note);
+        state.cases.push({ id: newId, nis, title, note, status: 'Aktif', rec });
+        state.activities.push(`Menambah kasus: ${title}`);
+        saveState(); renderAll(); closeModal();
+      });
+    }
+
+    // Rules
+    function renderRules(){
+      const el = document.getElementById('rulesList'); el.innerHTML = '';
+      state.rules.forEach(r => {
+        const d = document.createElement('div'); d.className='p-2 border rounded';
+        d.innerHTML = `<div class='font-medium'>${r.name}</div><div class='text-xs text-slate-600'>IF: ${r.if.join(', ')} → THEN: ${r.then}</div>`;
+        el.appendChild(d);
+      });
+    }
+
+    function openRuleEditor(){
+      const body = `
+        <div class='space-y-2'>
+          <label class='block text-sm'>Nama Aturan</label>
+          <input id='rName' class='w-full border rounded px-2 py-1' />
+          <label class='block text-sm'>Kondisi (pisahkan koma)</label>
+          <input id='rIf' class='w-full border rounded px-2 py-1' placeholder='contoh: sering_mengantuk,nilai_turun' />
+          <label class='block text-sm'>Rekomendasi (THEN)</label>
+          <textarea id='rThen' class='w-full border rounded p-2' rows='3'></textarea>
+        </div>`;
+      openModal('Tambah Aturan', body, () => {
+        const name = document.getElementById('rName').value.trim();
+        const iff = document.getElementById('rIf').value.split(',').map(x=>x.trim()).filter(Boolean);
+        const then = document.getElementById('rThen').value.trim();
+        if(!name||!iff.length||!then) return alert('Lengkapi semua field');
+        const id = state.rules.length ? Math.max(...state.rules.map(r=>r.id))+1 : 1;
+        state.rules.push({ id, name, if: iff, then });
+        state.activities.push(`Menambah aturan: ${name}`);
+        saveState(); renderAll(); closeModal();
+      });
+    }
+
+    // Simple rule-based diagnosis: parse note for keywords
+    function diagnoseFromNote(note){
+      if(!note) return '';
+      const found = [];
+      const tokens = note.toLowerCase().split(/[^a-z0-9_]+/).filter(Boolean);
+      state.rules.forEach(r => {
+        const matched = r.if.every(cond => tokens.includes(cond));
+        if(matched){ found.push(r.then); }
+      });
+      return found.join(' | ');
+    }
+
+    // Modal utilities
+    function openModal(title, bodyHtml, onSave){
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modal').classList.remove('hidden');
+      const saveBtn = document.getElementById('modalSave');
+      saveBtn.onclick = onSave;
+    }
+    function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+
+    // init
+    loadState(); renderAll();
+    // default show dashboard
+    showSection('dashboard');
+  </script>
+</body>
+</html>
